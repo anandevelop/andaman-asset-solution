@@ -125,9 +125,15 @@ export default async function CareersPage(props: Props) {
               fill
               priority
               sizes="(min-width: 1024px) 40vw, 100vw"
-              className="object-cover grayscale"
+              className="object-cover"
             />
-            <figcaption className="absolute bottom-3.5 left-4 text-[10.5px] font-medium uppercase tracking-[0.24em] text-white/90">
+            {/* The photograph fades to the page's white at its foot, where
+                the caption sits in ink. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-linear-to-t from-white via-white/70 to-transparent"
+            />
+            <figcaption className="absolute bottom-3.5 left-4 text-[10.5px] font-medium uppercase tracking-[0.24em] text-ink/80">
               The Residence Prime
             </figcaption>
           </figure>
