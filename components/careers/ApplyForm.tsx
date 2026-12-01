@@ -36,6 +36,7 @@ import {
   fieldErrors,
 } from "@/lib/careers/fields";
 import type { PublicPosition } from "@/lib/careers/positions";
+import { groupByDepartment } from "@/lib/careers/group";
 
 type Props = {
   locale: string;
@@ -63,6 +64,7 @@ const sizeLabel = (bytes: number) =>
 export default function ApplyForm({ locale, positions, positionId, onPositionChange, retentionMonths, hrEmail }: Props) {
   const t = useTranslations("careers.form");
   const tTypes = useTranslations("careers.types");
+  const tCareers = useTranslations("careers");
   const getRecaptchaToken = useRecaptchaToken();
   const box = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -324,10 +326,15 @@ export default function ApplyForm({ locale, positions, positionId, onPositionCha
               }}
               className={INPUT}
             >
-              {positions.map((entry) => (
-                <option key={entry.id} value={entry.id}>
-                  {entry.title} · {tTypes(entry.employmentType)}
-                </option>
+              {/* Grouped by department, as on the list beside the form. */}
+              {groupByDepartment(positions, tCareers("otherDepartment")).map((group) => (
+                <optgroup key={group.department} label={group.department}>
+                  {group.positions.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.title} · {tTypes(entry.employmentType)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>,
           )}

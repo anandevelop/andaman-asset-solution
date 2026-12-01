@@ -18,6 +18,9 @@ export type PublicPosition = {
   title: string;
   location: string | null;
   summary: string | null;
+  department: string | null;
+  responsibilities: string | null;
+  qualifications: string | null;
   employmentType: EmploymentType;
 };
 
@@ -47,6 +50,9 @@ export async function getOpenPositions(locale: string): Promise<PublicPosition[]
         title: translation.title,
         location: translation.location || null,
         summary: translation.summary || null,
+        department: translation.department || null,
+        responsibilities: translation.responsibilities || null,
+        qualifications: translation.qualifications || null,
         employmentType: asType(row.employmentType),
       },
     ];
@@ -59,7 +65,7 @@ export type AdminPosition = {
   isOpen: boolean;
   sortOrder: number;
   applications: number;
-  translations: Record<Locale, { title: string; location: string; summary: string }>;
+  translations: Record<Locale, { title: string; location: string; summary: string; department: string; responsibilities: string; qualifications: string }>;
 };
 
 export async function listPositions(): Promise<AdminPosition[]> {
@@ -79,7 +85,14 @@ export async function listPositions(): Promise<AdminPosition[]> {
         const translation = row.translations.find((entry) => entry.locale === locale);
         return [
           locale,
-          { title: translation?.title ?? "", location: translation?.location ?? "", summary: translation?.summary ?? "" },
+          {
+            title: translation?.title ?? "",
+            location: translation?.location ?? "",
+            summary: translation?.summary ?? "",
+            department: translation?.department ?? "",
+            responsibilities: translation?.responsibilities ?? "",
+            qualifications: translation?.qualifications ?? "",
+          },
         ];
       }),
     ) as AdminPosition["translations"],
@@ -89,7 +102,7 @@ export async function listPositions(): Promise<AdminPosition[]> {
 export type PositionInput = {
   employmentType: EmploymentType;
   isOpen: boolean;
-  translations: Partial<Record<Locale, { title: string; location: string; summary: string }>>;
+  translations: Partial<Record<Locale, { title: string; location: string; summary: string; department: string; responsibilities: string; qualifications: string }>>;
 };
 
 /** Create (no id) or replace a position and its translations. */
@@ -99,7 +112,17 @@ export async function savePosition(id: string | null, input: PositionInput): Pro
     const title = entry?.title.trim() ?? "";
     // A language left without a title is not saved; the site falls back.
     if (!title) return [];
-    return [{ locale, title, location: entry?.location.trim() || null, summary: entry?.summary.trim() || null }];
+    return [
+      {
+        locale,
+        title,
+        location: entry?.location.trim() || null,
+        summary: entry?.summary.trim() || null,
+        department: entry?.department.trim() || null,
+        responsibilities: entry?.responsibilities.trim() || null,
+        qualifications: entry?.qualifications.trim() || null,
+      },
+    ];
   });
   if (rows.length === 0) throw new Error("TITLE_REQUIRED");
 

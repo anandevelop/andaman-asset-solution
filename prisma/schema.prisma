@@ -3971,6 +3971,14 @@ model JobPositionTranslation {
   location String?
   summary  String? @db.Text
 
+  /// The team the position sits in ("ก่อสร้าง", "Construction"). The
+  /// careers page groups positions under it, in the order HR arranged.
+  department       String?
+  /// Bullet lines ("• …"), one per line, as HR wrote them.
+  responsibilities String? @db.Text
+  /// Bullet lines, as above.
+  qualifications   String? @db.Text
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

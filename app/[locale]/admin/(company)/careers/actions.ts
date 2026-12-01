@@ -82,12 +82,15 @@ function positionsChanged(locale: string) {
 export async function savePositionAction(locale: string, id: string | null, formData: FormData) {
   await requireCapabilityAction("manageCareers");
 
-  const translations: Partial<Record<Locale, { title: string; location: string; summary: string }>> = {};
+  const translations: Partial<Record<Locale, { title: string; location: string; summary: string; department: string; responsibilities: string; qualifications: string }>> = {};
   for (const code of locales) {
     translations[code] = {
       title: text(formData, `title.${code}`).slice(0, 160),
       location: text(formData, `location.${code}`).slice(0, 160),
       summary: text(formData, `summary.${code}`).slice(0, 1200),
+      department: text(formData, `department.${code}`).slice(0, 120),
+      responsibilities: text(formData, `responsibilities.${code}`).slice(0, 3000),
+      qualifications: text(formData, `qualifications.${code}`).slice(0, 3000),
     };
   }
 

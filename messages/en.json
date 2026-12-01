@@ -692,7 +692,12 @@
     "metaTitle": "Careers — open positions",
     "metaDescription": "Open positions at Andaman Asset Solution, a pool-villa developer in Phuket. Apply online on this page.",
     "viewPositions": "See open positions and apply",
-    "positionsOpen": "{count, plural, one {# open position} other {# open positions}}"
+    "positionsOpen": "{count, plural, one {# open position} other {# open positions}}",
+    "responsibilities": "Key responsibilities",
+    "qualifications": "Qualifications",
+    "applyThis": "Apply for this position",
+    "details": "Details",
+    "otherDepartment": "Other"
   },
   "cookieConsent": {
     "message": "We use cookies that are necessary for the site to work, and — with your consent — to measure traffic and personalise Meta ads. See our",
@@ -5340,15 +5345,20 @@
         "type": "Employment type",
         "fieldTitle": "Position title",
         "location": "Location",
-        "summary": "Short description",
-        "summaryHint": "One to three lines: the main duties and what you are looking for",
+        "summary": "Short intro (optional)",
+        "summaryHint": "One or two lines, shown under the title",
         "isOpen": "Open for applications",
         "isOpenHint": "Leave off until you are ready to advertise. A closed position is not shown on the site.",
         "titleRequired": "A title is needed in at least one language",
         "languageNote": "A language left blank shows the English or Thai title instead",
         "noTitle": "(untitled)",
         "save": "Save position",
-        "saved": "Saved"
+        "saved": "Saved",
+        "department": "Department",
+        "departmentHint": "Positions with the same department are grouped together on the careers page",
+        "responsibilities": "Key responsibilities",
+        "qualifications": "Qualifications",
+        "bulletsHint": "One point per line; starting with • is fine"
       },
       "settings": {
         "title": "Invitation wording and settings",

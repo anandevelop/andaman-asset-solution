@@ -55,8 +55,11 @@ test("a visitor applies on the careers page, consent first", async ({ page }) =>
 
   // The closed vacancy is not advertised.
   await expect(page.getByText(JOB_POSITIONS.closed.en)).toHaveCount(0);
+  // A position opens to its details, and from there to the form.
+  const row = page.getByRole("button", { name: new RegExp(`^${JOB_POSITIONS.open.en}`) });
+  await row.click();
+  await expect(row).toHaveAttribute("aria-expanded", "true");
   await page.getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` }).click();
-  await expect(page.getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` })).toHaveAttribute("aria-pressed", "true");
 
   // The form is part of the page; "dialog" below is its section.
   const dialog = page.locator("#apply");
@@ -69,6 +72,8 @@ test("a visitor applies on the careers page, consent first", async ({ page }) =>
   await expectNoA11yViolations(page, { include: "#apply" });
   await dialog.getByRole("checkbox").check();
   await next.click();
+  // The position chosen in the list is the one in the form.
+  await expect(page.locator("#apply-positionId option:checked")).toHaveText(new RegExp(JOB_POSITIONS.open.en));
 
   // Sending it empty names each field rather than failing quietly.
   await dialog.getByRole("button", { name: "Send application" }).click();
@@ -182,7 +187,7 @@ test("HR adds, closes and removes a vacancy, and the site follows", async ({ pag
   await expect(page.getByText("Interior Designer")).toBeVisible();
 
   await page.goto("/en/careers");
-  await expect(page.getByRole("button", { name: "Apply for Interior Designer" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Interior Designer/ })).toBeVisible();
 
   // Closed: off the site, still in the list.
   await page.goto("/en/admin/careers/positions");

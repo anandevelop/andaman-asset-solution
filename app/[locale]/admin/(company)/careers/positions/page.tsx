@@ -327,6 +327,21 @@ export default async function AdminCareersPositionsPage(props: Props) {
                     defaultValue={row?.title ?? ""}
                     className="admin-input"
                   />
+                  <label className="admin-label mt-3" htmlFor={`department-${code}`}>
+                    {t("careers.positions.department")}
+                  </label>
+                  <input
+                    id={`department-${code}`}
+                    name={`department.${code}`}
+                    lang={code}
+                    maxLength={120}
+                    defaultValue={row?.department ?? ""}
+                    aria-describedby={`department-${code}-hint`}
+                    className="admin-input"
+                  />
+                  <p id={`department-${code}-hint`} className="admin-hint">
+                    {t("careers.positions.departmentHint")}
+                  </p>
                   <label className="admin-label mt-3" htmlFor={`location-${code}`}>
                     {t("careers.positions.location")}
                   </label>
@@ -353,6 +368,26 @@ export default async function AdminCareersPositionsPage(props: Props) {
                   />
                   <p id={`summary-${code}-hint`} className="admin-hint">
                     {t("careers.positions.summaryHint")}
+                  </p>
+                  {(["responsibilities", "qualifications"] as const).map((field) => (
+                    <div key={field}>
+                      <label className="admin-label mt-3" htmlFor={`${field}-${code}`}>
+                        {t(`careers.positions.${field}`)}
+                      </label>
+                      <textarea
+                        id={`${field}-${code}`}
+                        name={`${field}.${code}`}
+                        lang={code}
+                        maxLength={3000}
+                        rows={5}
+                        defaultValue={row?.[field] ?? ""}
+                        aria-describedby={`bullets-${code}-hint`}
+                        className="admin-textarea"
+                      />
+                    </div>
+                  ))}
+                  <p id={`bullets-${code}-hint`} className="admin-hint">
+                    {t("careers.positions.bulletsHint")}
                   </p>
                 </fieldset>
               );

@@ -692,7 +692,12 @@
     "metaTitle": "加入我们 — 招聘职位",
     "metaDescription": "Andaman Asset Solution（普吉岛泳池别墅开发商）的招聘职位，可在本页在线申请。",
     "viewPositions": "查看职位并申请",
-    "positionsOpen": "{count} 个职位招聘中"
+    "positionsOpen": "{count} 个职位招聘中",
+    "responsibilities": "主要职责",
+    "qualifications": "任职要求",
+    "applyThis": "申请此职位",
+    "details": "查看详情",
+    "otherDepartment": "其他"
   },
   "cookieConsent": {
     "message": "本网站使用运行网站所必需的 Cookie，并在您同意后使用 Cookie 来统计访问量并投放 Meta 个性化广告。详情请参阅",
@@ -5340,15 +5345,20 @@
         "type": "工作类型",
         "fieldTitle": "职位名称",
         "location": "工作地点",
-        "summary": "简短说明",
-        "summaryHint": "一到三行：主要职责和任职要求",
+        "summary": "简短介绍（选填）",
+        "summaryHint": "一到两行，显示在职位名称下方",
         "isOpen": "开放申请",
         "isOpenHint": "准备好之前可保持关闭。关闭的职位不会显示在网站上。",
         "titleRequired": "至少需要一种语言的职位名称",
         "languageNote": "留空的语言将显示英文或泰文名称",
         "noTitle": "（未命名）",
         "save": "保存职位",
-        "saved": "已保存"
+        "saved": "已保存",
+        "department": "部门",
+        "departmentHint": "同一部门的职位在招聘页面中归为一组",
+        "responsibilities": "主要职责",
+        "qualifications": "任职要求",
+        "bulletsHint": "每行一条，可用 • 开头"
       },
       "settings": {
         "title": "邀请文字与设置",
