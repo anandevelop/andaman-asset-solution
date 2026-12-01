@@ -23,7 +23,6 @@ import { EMPLOYMENT_TYPES, RETENTION_CHOICES } from "@/lib/careers/fields";
 import { listPositions, type AdminPosition } from "@/lib/careers/positions";
 import AdminPageHeader from "@/components/admin/ui/AdminPageHeader";
 import AdminDrawer from "@/components/admin/ui/AdminDrawer";
-import StatusPill from "@/components/admin/ui/StatusPill";
 import PageTabs from "@/components/admin/PageTabs";
 import DeleteUserForm from "@/components/admin/DeleteUserForm";
 import {
@@ -67,6 +66,21 @@ export default async function AdminCareersPositionsPage(props: Props) {
     LOCALE_DISPLAY_ORDER.map((code) => position.translations[code]?.title).find(Boolean) ||
     t("careers.positions.noTitle");
 
+  /* Grouped by department, as on the careers page; the arrows still move a
+     position in the one overall order the page follows. */
+  const departmentOf = (position: AdminPosition) =>
+    position.translations[locale as keyof AdminPosition["translations"]]?.department ||
+    position.translations.th?.department ||
+    position.translations.en?.department ||
+    t("careers.positions.noDepartment");
+  const departments: { name: string; items: { position: AdminPosition; index: number }[] }[] = [];
+  positions.forEach((position, index) => {
+    const name = departmentOf(position);
+    const group = departments.find((entry) => entry.name === name);
+    if (group) group.items.push({ position, index });
+    else departments.push({ name, items: [{ position, index }] });
+  });
+
   const editing: "new" | AdminPosition | null =
     searchParams.edit === "new" ? "new" : (positions.find((position) => position.id === searchParams.edit) ?? null);
   const editingRow = editing === "new" ? null : editing;
@@ -106,69 +120,103 @@ export default async function AdminCareersPositionsPage(props: Props) {
             {t("careers.positions.empty")}
           </p>
         ) : (
-          <ul>
-            {positions.map((position, index) => {
-              const title = titleOf(position);
-              return (
-                <li
-                  key={position.id}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-adm-line px-5 py-4 last:border-b-0"
-                >
-                  <div className="flex shrink-0 flex-col">
-                    <form action={movePositionAction.bind(null, locale, position.id, "up")}>
-                      <button
-                        type="submit"
-                        disabled={index === 0}
-                        aria-label={t("careers.positions.moveUp", { title })}
-                        className="admin-btn-quiet admin-btn-sm disabled:opacity-30"
+          <div>
+            {departments.map((group) => (
+              <section key={group.name} aria-label={group.name}>
+                <h2 className="flex items-baseline justify-between border-b border-adm-line bg-adm-text/3 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-adm-muted">
+                  {group.name}
+                  <span className="font-normal normal-case">{group.items.length}</span>
+                </h2>
+                <ul>
+                  {group.items.map(({ position, index }) => {
+                    const title = titleOf(position);
+                    return (
+                      <li
+                        key={position.id}
+                        className="group flex items-center gap-2 border-b border-adm-line px-2 py-1.5 last:border-b-0 hover:bg-adm-text/3 sm:px-3"
                       >
-                        <ArrowUp size={14} aria-hidden />
-                      </button>
-                    </form>
-                    <form action={movePositionAction.bind(null, locale, position.id, "down")}>
-                      <button
-                        type="submit"
-                        disabled={index === positions.length - 1}
-                        aria-label={t("careers.positions.moveDown", { title })}
-                        className="admin-btn-quiet admin-btn-sm disabled:opacity-30"
-                      >
-                        <ArrowDown size={14} aria-hidden />
-                      </button>
-                    </form>
-                  </div>
+                        <div className="flex shrink-0 items-center opacity-40 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                          <form action={movePositionAction.bind(null, locale, position.id, "up")}>
+                            <button
+                              type="submit"
+                              disabled={index === 0}
+                              aria-label={t("careers.positions.moveUp", { title })}
+                              className="grid h-6 w-6 place-items-center rounded-xs text-adm-muted hover:bg-adm-text/6 hover:text-adm-text disabled:opacity-30"
+                            >
+                              <ArrowUp size={13} aria-hidden />
+                            </button>
+                          </form>
+                          <form action={movePositionAction.bind(null, locale, position.id, "down")}>
+                            <button
+                              type="submit"
+                              disabled={index === positions.length - 1}
+                              aria-label={t("careers.positions.moveDown", { title })}
+                              className="grid h-6 w-6 place-items-center rounded-xs text-adm-muted hover:bg-adm-text/6 hover:text-adm-text disabled:opacity-30"
+                            >
+                              <ArrowDown size={13} aria-hidden />
+                            </button>
+                          </form>
+                        </div>
 
-                  <div className="min-w-0 flex-1">
-                    <p className="flex flex-wrap items-center gap-2 text-[15px] font-medium text-adm-text">
-                      {title}
-                      <StatusPill
-                        tone={position.isOpen ? "success" : "neutral"}
-                        label={t(position.isOpen ? "careers.positions.open" : "careers.positions.closed")}
-                      />
-                    </p>
-                    <p className="mt-0.5 text-xs text-adm-muted">
-                      {tTypes(position.employmentType)} ·{" "}
-                      {t("careers.positions.applications", { count: position.applications })} ·{" "}
-                      {LOCALE_DISPLAY_ORDER.filter((code) => position.translations[code]?.title)
-                        .map((code) => code.toUpperCase())
-                        .join(" ")}
-                    </p>
-                  </div>
+                        <Link
+                          href={`${base}?edit=${position.id}`}
+                          scroll={false}
+                          className="min-w-0 flex-1 truncate py-1 text-sm"
+                        >
+                          <span className={position.isOpen ? "font-medium text-adm-text" : "text-adm-muted line-through decoration-adm-text/30"}>
+                            {title}
+                          </span>
+                          <span className="ml-2 text-xs text-adm-muted">
+                            {tTypes(position.employmentType)}
+                            {position.applications > 0 &&
+                              ` · ${t("careers.positions.applications", { count: position.applications })}`}
+                          </span>
+                        </Link>
 
-                  <div className="flex shrink-0 items-center gap-2">
-                    <form action={togglePositionAction.bind(null, locale, position.id, !position.isOpen)}>
-                      <button type="submit" className="admin-btn-ghost admin-btn-sm">
-                        {t(position.isOpen ? "careers.positions.closeAction" : "careers.positions.openAction")}
-                      </button>
-                    </form>
-                    <Link href={`${base}?edit=${position.id}`} scroll={false} className="admin-btn-ghost admin-btn-sm">
-                      <Pencil size={13} aria-hidden />
-                      {t("common.edit")}
-                    </Link>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+                        {/* Open / closed as a switch: one tap, and its state is the label. */}
+                        <form action={togglePositionAction.bind(null, locale, position.id, !position.isOpen)} className="shrink-0">
+                          <button
+                            type="submit"
+                            role="switch"
+                            aria-checked={position.isOpen}
+                            aria-label={`${t("careers.positions.open")}: ${title}`}
+                            title={t(position.isOpen ? "careers.positions.closeAction" : "careers.positions.openAction")}
+                            className="flex items-center gap-2 rounded-xs px-1.5 py-1 text-xs text-adm-muted hover:text-adm-text"
+                          >
+                            <span className="hidden w-12 text-right sm:inline">
+                              {t(position.isOpen ? "careers.positions.open" : "careers.positions.closed")}
+                            </span>
+                            <span
+                              aria-hidden
+                              className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                                position.isOpen ? "bg-adm-success" : "bg-adm-text/20"
+                              }`}
+                            >
+                              <span
+                                className={`inline-block h-3.5 w-3.5 rounded-full bg-adm-solid shadow-xs transition-transform ${
+                                  position.isOpen ? "translate-x-[18px]" : "translate-x-[3px]"
+                                }`}
+                              />
+                            </span>
+                          </button>
+                        </form>
+
+                        <Link
+                          href={`${base}?edit=${position.id}`}
+                          scroll={false}
+                          aria-label={`${t("common.edit")}: ${title}`}
+                          title={t("common.edit")}
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-xs text-adm-muted hover:bg-adm-text/6 hover:text-adm-text"
+                        >
+                          <Pencil size={14} aria-hidden />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
       </section>
 

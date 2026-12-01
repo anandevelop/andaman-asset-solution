@@ -192,8 +192,8 @@ test("HR adds, closes and removes a vacancy, and the site follows", async ({ pag
   // Closed: off the site, still in the list.
   await page.goto("/en/admin/careers/positions");
   const row = page.getByRole("listitem").filter({ hasText: "Interior Designer" });
-  await row.getByRole("button", { name: "Close applications" }).click();
-  await expect(row.getByText("Closed")).toBeVisible();
+  await row.getByRole("switch").click();
+  await expect(page.getByRole("listitem").filter({ hasText: "Interior Designer" }).getByRole("switch")).toHaveAttribute("aria-checked", "false");
   await page.goto("/en/careers");
   await expect(page.getByText("Interior Designer")).toHaveCount(0);
 

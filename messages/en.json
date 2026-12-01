@@ -5328,7 +5328,7 @@
       },
       "positions": {
         "title": "Open positions",
-        "subtitle": "The positions shown on the About page, and the invitation above them",
+        "subtitle": "The positions shown on the careers page, and the invitation above them",
         "add": "Add position",
         "new": "New position",
         "edit": "Edit position",
@@ -5358,7 +5358,8 @@
         "departmentHint": "Positions with the same department are grouped together on the careers page",
         "responsibilities": "Key responsibilities",
         "qualifications": "Qualifications",
-        "bulletsHint": "One point per line; starting with • is fine"
+        "bulletsHint": "One point per line; starting with • is fine",
+        "noDepartment": "No department"
       },
       "settings": {
         "title": "Invitation wording and settings",

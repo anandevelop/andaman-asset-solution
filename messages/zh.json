@@ -5328,7 +5328,7 @@
       },
       "positions": {
         "title": "招聘职位",
-        "subtitle": "“关于我们”页面显示的职位及邀请文字",
+        "subtitle": "招聘页面显示的职位及邀请文字",
         "add": "添加职位",
         "new": "新职位",
         "edit": "编辑职位",
@@ -5358,7 +5358,8 @@
         "departmentHint": "同一部门的职位在招聘页面中归为一组",
         "responsibilities": "主要职责",
         "qualifications": "任职要求",
-        "bulletsHint": "每行一条，可用 • 开头"
+        "bulletsHint": "每行一条，可用 • 开头",
+        "noDepartment": "未指定部门"
       },
       "settings": {
         "title": "邀请文字与设置",
