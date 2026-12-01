@@ -43,6 +43,8 @@ type Props = {
   positions: PublicPosition[];
   positionId: string;
   onPositionChange: (id: string) => void;
+  /** "Change": back to the list, where positions are read and chosen. */
+  onChangePosition?: () => void;
   retentionMonths: number;
   hrEmail: string;
 };
@@ -52,16 +54,24 @@ type Attached = { id: string; name: string; size: number; token: string | null; 
 const MB = MAX_FILE_BYTES / 1024 / 1024;
 
 const INPUT =
-  "w-full rounded-xs border border-primary/20 bg-white px-4 py-3 text-base text-ink outline-hidden transition-colors focus:border-ink aria-invalid:border-red-700 sm:text-sm";
-const LABEL = "mb-1.5 block text-xs font-medium text-ink";
+  "min-h-12 w-full rounded-xs border border-ink/20 bg-white px-3.5 py-2.5 text-base text-ink outline-hidden transition-colors focus:border-ink aria-invalid:border-red-700";
+const LABEL = "mb-1.5 block text-[13px] font-medium text-ink";
 const BUTTON =
-  "inline-flex items-center justify-center gap-2 rounded-xs border border-ink bg-surface-muted px-6 py-3 text-xs font-medium uppercase tracking-[0.12em] text-ink transition-colors [:lang(th)_&]:text-sm [:lang(th)_&]:tracking-normal hover:bg-surface-raised disabled:cursor-not-allowed disabled:border-ink/25 disabled:text-ink/50";
+  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xs border border-ink bg-ink px-6 text-sm font-medium text-white transition-colors hover:bg-ink/85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-ink";
 const QUIET = "inline-flex items-center gap-2 py-3 text-sm text-ink/65 transition-colors hover:text-ink";
 
 const sizeLabel = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export default function ApplyForm({ locale, positions, positionId, onPositionChange, retentionMonths, hrEmail }: Props) {
+export default function ApplyForm({
+  locale,
+  positions,
+  positionId,
+  onPositionChange,
+  onChangePosition,
+  retentionMonths,
+  hrEmail,
+}: Props) {
   const t = useTranslations("careers.form");
   const tTypes = useTranslations("careers.types");
   const tCareers = useTranslations("careers");
@@ -238,33 +248,57 @@ export default function ApplyForm({ locale, positions, positionId, onPositionCha
       ref={box}
       id="apply"
       aria-labelledby={titleId}
-      className="scroll-mt-24 rounded-xs border border-ink/15 bg-white text-ink shadow-[0_18px_50px_-28px_rgba(0,0,0,0.35)]"
+      className="scroll-mt-24 rounded-xs border border-ink/10 bg-white text-ink shadow-[0_24px_60px_-36px_rgba(0,0,0,0.35)] lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
     >
       {step !== "done" && (
-        <header className="border-b border-ink/10 px-5 pb-4 pt-5 sm:px-7">
-          <h2 id={titleId} className="text-2xl font-light text-ink">
+        <header className="border-b border-ink/10 px-5 pb-5 pt-5 sm:px-6">
+          <p className="eyebrow">{t("eyebrow")}</p>
+          <h2 id={titleId} className="mt-2 text-2xl font-light leading-tight text-ink">
             {t("title")}
           </h2>
 
-          <ol className="mt-4 flex items-center gap-3 text-xs">
+          {position && (
+            <div className="mt-4 flex items-center gap-3 rounded-xs bg-surface-muted px-3.5 py-3">
+              <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-ink" />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-ink/65">{t("picked")}</p>
+                <p className="truncate text-[15px] font-medium text-ink">{position.title}</p>
+                <p className="truncate text-xs text-ink/65">
+                  {[position.department, tTypes(position.employmentType), position.location].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+              {onChangePosition && (
+                <button
+                  type="button"
+                  onClick={onChangePosition}
+                  className="min-h-8 shrink-0 text-[13px] text-ink/65 underline underline-offset-4 hover:text-ink"
+                >
+                  {t("change")}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Two steps as a bar: what is done, what is next. */}
+          <ol className="mt-4 grid grid-cols-2 gap-1.5 text-xs">
             {(["notice", "form"] as const).map((name, index) => {
               const current = step === name;
-              const passed = step === "form" && name === "notice";
+              const reached = current || (step === "form" && name === "notice");
               return (
-                <li
-                  key={name}
-                  aria-current={current ? "step" : undefined}
-                  className={`flex items-center gap-2 ${current ? "font-medium text-ink" : "text-ink/65"}`}
-                >
-                  {index > 0 && <span aria-hidden className="mr-1 h-px w-6 bg-ink/25" />}
+                <li key={name} aria-current={current ? "step" : undefined}>
+                  <span aria-hidden className={`block h-0.5 ${reached ? "bg-ink" : "bg-ink/15"}`} />
                   <span
-                    className={`grid h-5 w-5 place-items-center rounded-full border text-[10.5px] ${
-                      current ? "border-ink bg-surface-muted" : "border-ink/30"
+                    className={`mt-2 flex items-center gap-1.5 ${index === 1 ? "justify-end" : ""} ${
+                      current ? "font-medium text-ink" : "text-ink/65"
                     }`}
                   >
-                    {passed ? <Check size={11} strokeWidth={3} aria-hidden /> : index + 1}
+                    {step === "form" && name === "notice" ? (
+                      <Check size={12} strokeWidth={2.5} aria-hidden />
+                    ) : (
+                      <span aria-hidden>{index + 1} ·</span>
+                    )}
+                    {t(name === "notice" ? "stepNotice" : "stepForm")}
                   </span>
-                  {t(name === "notice" ? "stepNotice" : "stepForm")}
                 </li>
               );
             })}
@@ -277,11 +311,7 @@ export default function ApplyForm({ locale, positions, positionId, onPositionCha
           <p className="text-[0.92rem] font-light leading-relaxed text-ink/75">{t("noticeLead")}</p>
 
           <dl
-            // From a tablet up the notice scrolls in its own box, so the
-            // consent tick stays near it. On a phone the page scrolls instead,
-            // and the tick is reached by reading down to it.
-            tabIndex={0}
-            className="mt-4 rounded-xs border border-ink/15 bg-surface px-4 text-sm sm:max-h-[42vh] sm:overflow-y-auto"
+            className="mt-4 rounded-xs border border-ink/15 bg-surface px-4 text-sm"
           >
             {(["collect", "purpose", "who", "retention", "rights"] as const).map((key) => (
               <div key={key} className="border-b border-ink/10 py-3 last:border-b-0">

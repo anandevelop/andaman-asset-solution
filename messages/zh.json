@@ -687,7 +687,10 @@
         "fileCount": "{count} 个文件",
         "none": "无"
       },
-      "another": "申请其他职位"
+      "another": "申请其他职位",
+      "picked": "申请职位",
+      "change": "更改",
+      "eyebrow": "Apply"
     },
     "metaTitle": "加入我们 — 招聘职位",
     "metaDescription": "Andaman Asset Solution（普吉岛泳池别墅开发商）的招聘职位，可在本页在线申请。",
@@ -697,7 +700,31 @@
     "qualifications": "任职要求",
     "applyThis": "申请此职位",
     "details": "查看详情",
-    "otherDepartment": "其他"
+    "otherDepartment": "其他",
+    "statPositions": "招聘职位",
+    "statDepartments": "部门",
+    "statSteps": "在线申请步骤",
+    "ctaPositions": "查看招聘职位",
+    "ctaGeneral": "投递通用简历",
+    "steps": {
+      "pickTitle": "选择职位",
+      "pickBody": "展开查看每个职位的职责与要求",
+      "applyTitle": "填写申请表",
+      "applyBody": "同意数据使用说明，填写基本信息，可附简历",
+      "replyTitle": "人事部联系您",
+      "replyBody": "通过您留下的电子邮件或电话"
+    },
+    "stepsLabel": "申请流程",
+    "positionsEyebrow": "Open positions",
+    "searchLabel": "搜索职位",
+    "searchPlaceholder": "搜索职位，例如：工程师、会计",
+    "noMatch": "没有与“{query}”匹配的职位。请换个关键词，或在下方投递通用简历。",
+    "generalEyebrow": "Not listed?",
+    "generalTitle": "没有找到合适的职位？",
+    "generalBody": "欢迎将简历发送给人事部，有合适职位时我们会与您联系。",
+    "chosen": "已选职位",
+    "applyShort": "申请",
+    "heroAlt": "The Residence Prime 建筑"
   },
   "cookieConsent": {
     "message": "本网站使用运行网站所必需的 Cookie，并在您同意后使用 Cookie 来统计访问量并投放 Meta 个性化广告。详情请参阅",

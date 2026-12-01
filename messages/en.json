@@ -687,7 +687,10 @@
         "fileCount": "{count, plural, one {# file} other {# files}}",
         "none": "None"
       },
-      "another": "Apply for another position"
+      "another": "Apply for another position",
+      "picked": "Applying for",
+      "change": "Change",
+      "eyebrow": "Apply"
     },
     "metaTitle": "Careers — open positions",
     "metaDescription": "Open positions at Andaman Asset Solution, a pool-villa developer in Phuket. Apply online on this page.",
@@ -697,7 +700,31 @@
     "qualifications": "Qualifications",
     "applyThis": "Apply for this position",
     "details": "Details",
-    "otherDepartment": "Other"
+    "otherDepartment": "Other",
+    "statPositions": "Open positions",
+    "statDepartments": "Departments",
+    "statSteps": "Steps to apply online",
+    "ctaPositions": "See open positions",
+    "ctaGeneral": "Send a general application",
+    "steps": {
+      "pickTitle": "Choose a position",
+      "pickBody": "Open each one to read its responsibilities and qualifications",
+      "applyTitle": "Fill in the application",
+      "applyBody": "Agree to how your data is used, add your details, attach a résumé if you like",
+      "replyTitle": "HR gets back to you",
+      "replyBody": "By the email or phone number you give"
+    },
+    "stepsLabel": "How to apply",
+    "positionsEyebrow": "Open positions",
+    "searchLabel": "Search positions",
+    "searchPlaceholder": "Search positions, e.g. engineer, accounting",
+    "noMatch": "No position matches “{query}”. Try another word, or send a general application below.",
+    "generalEyebrow": "Not listed?",
+    "generalTitle": "Not seeing the right role?",
+    "generalBody": "Send your CV to HR and we will be in touch when a position suits you.",
+    "chosen": "Chosen position",
+    "applyShort": "Apply",
+    "heroAlt": "The Residence Prime building"
   },
   "cookieConsent": {
     "message": "We use cookies that are necessary for the site to work, and — with your consent — to measure traffic and personalise Meta ads. See our",
