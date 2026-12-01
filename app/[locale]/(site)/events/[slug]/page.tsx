@@ -222,7 +222,7 @@ export default async function EventPage(props: Props) {
         )}
         <div className="absolute inset-0 bg-linear-to-t from-white/95 via-white/50 to-white/30" />
 
-        <div className="container-luxe relative z-10 pb-12 pt-32 text-ink sm:pb-16">
+        <div className="container-luxe relative z-10 pb-12 pt-16 text-ink sm:pb-16">
           <Reveal>
             {/* On the photograph, so `onImage`. The trail's middle crumb
                 goes where the back arrow used to, and says where you are

@@ -185,10 +185,10 @@ export default async function ArticlePage(props: Props) {
 
       {/* ── Header ───────────────────────────────────────────────────── */}
       <article>
-        {/* pt-6/8, not the pt-28/36 the other text pages open with: the
+        {/* pt-6/8, not the pt-28/36 every text page once opened with: the
             navbar is sticky and already takes its own height, so that much
-            padding left a band of empty page above the breadcrumb — on an
-            article, between the reader and the headline. */}
+            padding left a band of empty page above the breadcrumb. The
+            other pages followed on 1 Dec 2026 (pt-8/10). */}
         <header className="container-luxe pb-4 pt-6 sm:pt-8">
           <Reveal>
             <Breadcrumb items={trail} />

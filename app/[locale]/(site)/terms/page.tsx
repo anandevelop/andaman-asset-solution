@@ -94,7 +94,7 @@ export default async function TermsOfServicePage(props: Props) {
 
       {/* print:pt-0: the normal top padding exists only to clear the fixed
           Navbar, which (site)/layout.tsx hides for print. */}
-      <article className="container-luxe max-w-6xl pb-24 pt-28 sm:pt-36 print:pb-0 print:pt-0">
+      <article className="container-luxe max-w-6xl pb-24 pt-8 sm:pt-10 print:pb-0 print:pt-0">
         <Breadcrumb items={trail} className="mb-5 print:hidden" />
 
         <LegalPolicyPage

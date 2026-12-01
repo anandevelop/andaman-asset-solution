@@ -248,7 +248,7 @@ export default async function ContactPage(props: Props) {
       />
       {/* ── Header ───────────────────────────────────────────────────── */}
       <EditableSection links={CONTACT_SECTION_LINKS.header}>
-      <section className="container-luxe pb-4 pt-28 sm:pt-36">
+      <section className="container-luxe pb-4 pt-8 sm:pt-10">
         <Reveal>
           <Breadcrumb items={trail} className="mb-5" />
 

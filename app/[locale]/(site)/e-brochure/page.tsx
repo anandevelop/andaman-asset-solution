@@ -80,7 +80,7 @@ export default async function EBrochureIndexPage(props: Props) {
         id="breadcrumb-schema"
         data={breadcrumbList(trail)}
       />
-      <section className="container-luxe pb-4 pt-28 sm:pt-36">
+      <section className="container-luxe pb-4 pt-8 sm:pt-10">
         <Reveal>
           <Breadcrumb items={trail} className="mb-5" />
 

@@ -122,7 +122,7 @@ export default async function NewsPage(props: Props) {
 
       {/* ── Header ───────────────────────────────────────────────────── */}
       <section className="border-b border-primary/10 bg-white">
-        <div className="container-luxe pb-6 pt-28 sm:pt-32">
+        <div className="container-luxe pb-6 pt-8 sm:pt-10">
           <Reveal>
             <Breadcrumb items={trail} />
 

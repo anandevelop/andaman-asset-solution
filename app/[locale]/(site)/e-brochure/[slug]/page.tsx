@@ -124,7 +124,7 @@ export default async function EBrochurePage(props: Props) {
           publisherUrl: siteConfig.url,
         })}
       />
-      <section className="container-luxe pb-6 pt-28 sm:pt-36">
+      <section className="container-luxe pb-6 pt-8 sm:pt-10">
         {/* The trail's middle crumb goes where the back arrow used to.
             ink/55 on the trail's own links, not the ink/60 that failed
             WCAG AA here — see the contrast table in docs/TESTING.md and
