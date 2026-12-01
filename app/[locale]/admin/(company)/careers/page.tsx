@@ -200,13 +200,20 @@ export default async function AdminCareersPage(props: Props) {
                 const name = `${row.firstName} ${row.lastName}`;
                 const unread = !row.viewedAt;
                 return (
-                  <tr key={row.id} className="border-b border-adm-line last:border-b-0 hover:bg-adm-text/3">
+                  // The whole row opens the application: the name's link
+                  // stretches over it (after:inset-0 on a relative row), so
+                  // there is still one link per row for keyboards and screen
+                  // readers rather than seven.
+                  <tr
+                    key={row.id}
+                    className="relative cursor-pointer border-b border-adm-line last:border-b-0 hover:bg-adm-text/3"
+                  >
                     <td className="admin-td">
                       <Link
                         href={withQuery({ open: row.id })}
                         scroll={false}
                         aria-label={t("careers.table.open", { name })}
-                        className={`flex items-center gap-2 text-adm-text hover:underline ${unread ? "font-semibold" : ""}`}
+                        className={`flex items-center gap-2 text-adm-text after:absolute after:inset-0 after:content-[''] hover:underline ${unread ? "font-semibold" : ""}`}
                       >
                         {unread && (
                           <span

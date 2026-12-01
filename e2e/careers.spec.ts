@@ -136,7 +136,9 @@ test("HR reads the application and reaches nothing else", async ({ page }) => {
 
   await page.goto("/en/admin/careers");
   await expect(page.getByRole("heading", { name: "Job applications" })).toBeVisible();
-  await page.getByRole("link", { name: `Open the application from ${APPLICANT.firstName} ${APPLICANT.lastName}` }).click();
+  // Anywhere on the row opens it, not just the name: here, the date.
+  // (force: the name's link lies over the whole row, which is the point.)
+  await page.getByRole("row").filter({ hasText: APPLICANT.email }).getByRole("cell").nth(5).click({ force: true });
 
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByRole("link", { name: APPLICANT.email })).toBeVisible();
