@@ -89,7 +89,17 @@ jobs:
             df -h / | tail -1
 
             COMPOSE="docker compose -f docker-compose.prod.yml"
-            $COMPOSE pull
+            # Pulled up to three times. The ~1 GB download from ghcr.io has
+            # been cut off mid-way ("read: connection reset by peer", 1 Dec
+            # 2026) — a network blip, not a bad image — and one failure used
+            # to fail the whole deploy. The running site is untouched until
+            # `up -d`, so a retry costs nothing but time.
+            for attempt in 1 2 3; do
+              if $COMPOSE pull; then break; fi
+              [ "$attempt" = 3 ] && { echo "::error::image pull failed three times"; exit 1; }
+              echo "pull attempt $attempt failed — retrying in 15s"
+              sleep 15
+            done
             $COMPOSE up -d
 
             # Both requests below are made from inside the app container, to
