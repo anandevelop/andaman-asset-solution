@@ -27,10 +27,24 @@
  */
 
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { PrismaClient, Role } from "@prisma/client";
 // Prisma 7 has no built-in engine: every client needs a driver adapter.
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
+
+/*
+  Plain `node` does not read .env, so on a developer's machine DATABASE_URL
+  was undefined and pg failed with "client password must be a string".
+  Read it when it is there and the variable is not already set. The
+  production image has no .env and passes DATABASE_URL in the environment,
+  which this leaves alone.
+*/
+if (!process.env.DATABASE_URL && existsSync(".env")) process.loadEnvFile(".env");
+if (!process.env.DATABASE_URL) {
+  console.error("❌ DATABASE_URL is not set (no .env here, and none in the environment).");
+  process.exit(1);
+}
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
