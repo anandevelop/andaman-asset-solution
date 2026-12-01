@@ -73,7 +73,7 @@ export async function eraseApplicationAction(locale: string, id: string, returnQ
 
 /* ── Positions ──────────────────────────────────────────────────────── */
 
-/** Positions are on the About page, which is cached. */
+/** Positions are on the careers page and About, both cached. */
 function positionsChanged(locale: string) {
   revalidatePath(positionsPath(locale));
   revalidatePublicSite();

@@ -614,7 +614,6 @@
     },
     "form": {
       "title": "Apply to join us",
-      "close": "Close",
       "stepNotice": "Your personal data",
       "stepForm": "Application",
       "noticeLead": "Before you start, please read how we will use your information.",
@@ -631,7 +630,6 @@
         "rights": "You may ask to see, correct or delete your data, and withdraw your consent, at any time by writing to {email}."
       },
       "agree": "I have read the above and consent to Andaman Asset Solution collecting and using my personal data to consider my job application as described.",
-      "decline": "I do not consent — close",
       "continue": "Consent and continue",
       "back": "Back",
       "submit": "Send application",
@@ -688,8 +686,13 @@
         "attachments": "Attachments",
         "fileCount": "{count, plural, one {# file} other {# files}}",
         "none": "None"
-      }
-    }
+      },
+      "another": "Apply for another position"
+    },
+    "metaTitle": "Careers — open positions",
+    "metaDescription": "Open positions at Andaman Asset Solution, a pool-villa developer in Phuket. Apply online on this page.",
+    "viewPositions": "See open positions and apply",
+    "positionsOpen": "{count, plural, one {# open position} other {# open positions}}"
   },
   "cookieConsent": {
     "message": "We use cookies that are necessary for the site to work, and — with your consent — to measure traffic and personalise Meta ads. See our",

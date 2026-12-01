@@ -614,7 +614,6 @@
     },
     "form": {
       "title": "加入我们",
-      "close": "关闭",
       "stepNotice": "个人信息",
       "stepForm": "填写申请",
       "noticeLead": "开始填写前，请先了解我们将如何使用您的信息。",
@@ -631,7 +630,6 @@
         "rights": "您可随时联系 {email}，要求查阅、更正或删除您的数据，或撤回同意。"
       },
       "agree": "我已阅读以上内容，并同意 Andaman Asset Solution 按上述说明收集和使用我的个人信息，用于评估我的求职申请。",
-      "decline": "不同意，关闭",
       "continue": "同意并继续",
       "back": "返回",
       "submit": "提交申请",
@@ -688,8 +686,13 @@
         "attachments": "附件",
         "fileCount": "{count} 个文件",
         "none": "无"
-      }
-    }
+      },
+      "another": "申请其他职位"
+    },
+    "metaTitle": "加入我们 — 招聘职位",
+    "metaDescription": "Andaman Asset Solution（普吉岛泳池别墅开发商）的招聘职位，可在本页在线申请。",
+    "viewPositions": "查看职位并申请",
+    "positionsOpen": "{count} 个职位招聘中"
   },
   "cookieConsent": {
     "message": "本网站使用运行网站所必需的 Cookie，并在您同意后使用 Cookie 来统计访问量并投放 Meta 个性化广告。详情请参阅",

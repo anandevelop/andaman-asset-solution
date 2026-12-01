@@ -41,26 +41,32 @@ async function passwordSignIn(page: import("@playwright/test").Page, account: { 
   await expect(page).toHaveURL(/\/en\/admin(?!\/account\/security)/, { timeout: 20_000 });
 }
 
-test("a visitor applies from the About page, consent first", async ({ page }) => {
+test("a visitor applies on the careers page, consent first", async ({ page }) => {
+  // About invites, and sends people to the careers page.
   await page.goto("/en/about");
-
   const section = page.locator("#careers");
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByRole("heading", { level: 2 })).toBeVisible();
-  // The closed vacancy is not advertised.
-  await expect(section.getByText(JOB_POSITIONS.closed.en)).toHaveCount(0);
-  // The footer points here from every page.
-  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Careers" })).toHaveAttribute("href", "/en/about#careers");
+  // The footer points there from every page.
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "Careers" })).toHaveAttribute("href", "/en/careers");
+  await section.getByRole("link", { name: /See open positions and apply/ }).click();
+  await expect(page).toHaveURL(/\/en\/careers$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await section.getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` }).click();
-  const dialog = page.getByRole("dialog");
+  // The closed vacancy is not advertised.
+  await expect(page.getByText(JOB_POSITIONS.closed.en)).toHaveCount(0);
+  await page.getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` }).click();
+  await expect(page.getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` })).toHaveAttribute("aria-pressed", "true");
+
+  // The form is part of the page; "dialog" below is its section.
+  const dialog = page.locator("#apply");
   await expect(dialog.getByRole("heading", { name: "Apply to join us" })).toBeVisible();
 
   // Step one is the notice. Nothing can be typed until it is agreed to.
   await expect(dialog.getByLabel("First name")).toHaveCount(0);
   const next = dialog.getByRole("button", { name: "Consent and continue" });
   await expect(next).toBeDisabled();
-  await expectNoA11yViolations(page, { include: "dialog" });
+  await expectNoA11yViolations(page, { include: "#apply" });
   await dialog.getByRole("checkbox").check();
   await next.click();
 
@@ -84,7 +90,7 @@ test("a visitor applies from the About page, consent first", async ({ page }) =>
     buffer: Buffer.from("%PDF-1.4\n% e2e\n"),
   });
   await expect(dialog.getByText(/Attachments are unavailable at the moment/)).toBeVisible();
-  await expectNoA11yViolations(page, { include: "dialog" });
+  await expectNoA11yViolations(page, { include: "#apply" });
 
   await dialog.getByRole("button", { name: "Send application" }).click();
   await expect(dialog.getByRole("heading", { name: "We have your application" })).toBeVisible({ timeout: 20_000 });
@@ -173,16 +179,16 @@ test("HR adds, closes and removes a vacancy, and the site follows", async ({ pag
   await page.getByRole("dialog").getByRole("button", { name: "Save position" }).click();
   await expect(page.getByText("Interior Designer")).toBeVisible();
 
-  await page.goto("/en/about");
-  await expect(page.locator("#careers").getByRole("button", { name: "Apply for Interior Designer" })).toBeVisible();
+  await page.goto("/en/careers");
+  await expect(page.getByRole("button", { name: "Apply for Interior Designer" })).toBeVisible();
 
   // Closed: off the site, still in the list.
   await page.goto("/en/admin/careers/positions");
   const row = page.getByRole("listitem").filter({ hasText: "Interior Designer" });
   await row.getByRole("button", { name: "Close applications" }).click();
   await expect(row.getByText("Closed")).toBeVisible();
-  await page.goto("/en/about");
-  await expect(page.locator("#careers").getByText("Interior Designer")).toHaveCount(0);
+  await page.goto("/en/careers");
+  await expect(page.getByText("Interior Designer")).toHaveCount(0);
 
   // Deleted.
   await page.goto("/en/admin/careers/positions");
@@ -198,8 +204,9 @@ test("HR adds, closes and removes a vacancy, and the site follows", async ({ pag
   await expect(page.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
   await page.goto("/en/about");
   await expect(page.locator("#careers").getByRole("heading", { name: "Come and build with us" })).toBeVisible();
-  await page.locator("#careers").getByRole("button", { name: `Apply for ${JOB_POSITIONS.open.en}` }).click();
-  await expect(page.getByRole("dialog").getByText(/6 months/)).toBeVisible();
+  await page.goto("/en/careers");
+  await expect(page.getByRole("heading", { level: 1, name: "Come and build with us" })).toBeVisible();
+  await expect(page.locator("#apply").getByText(/6 months/)).toBeVisible();
 });
 
 test("applications are closed to every other role, the bot and ADMIN included", async ({ page, browser }) => {

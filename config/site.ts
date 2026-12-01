@@ -166,6 +166,9 @@ export const siteConfig = {
         is exactly what this list is for.
       */
       { key: "eBrochure", href: "/e-brochure" },
+      // Open positions and the application form; linked from the footer
+      // and from the end of About.
+      { key: "careers", href: "/careers" },
     ],
   },
 

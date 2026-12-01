@@ -32,6 +32,7 @@ export const STATIC_PATHS = [
   "/about",
   "/achievements",
   "/agent/register",
+  "/careers",
   "/contact",
   "/e-brochure",
   "/events",

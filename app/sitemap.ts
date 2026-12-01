@@ -244,6 +244,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
       lastModified: latest(companyProfile?.updatedAt),
     }),
+    // Footer-only, with the open positions and the application form.
+    ...localized("/careers", {
+      changeFrequency: "weekly",
+      priority: 0.4,
+      lastModified: siteLastTouched,
+    }),
     ...localized("/contact", {
       changeFrequency: "monthly",
       priority: 0.6,

@@ -1,9 +1,10 @@
 "use client";
 
 /**
- * components/careers/ApplyDialog.tsx
+ * components/careers/ApplyForm.tsx
  * ─────────────────────────────────────────────────────────────────────────
- * The job application, in two steps and a receipt:
+ * The job application on the careers page (/[locale]/careers), in two
+ * steps and a receipt:
  *
  *   1. the applicant notice and a consent tick — nothing can be typed, and
  *      no file leaves the browser, until it is given;
@@ -11,9 +12,9 @@
  *      education, expected salary, and optional attachments;
  *   3. "we have your application".
  *
- * A native <dialog>, opened with showModal(): the browser supplies the
- * focus trap, Escape, the inert page behind and the backdrop, which is
- * most of what a modal library is for.
+ * Part of the page rather than a pop-up: the position is chosen in the
+ * list beside it (or in the form's own select) and the page owns which
+ * one it is, so the two never disagree.
  *
  * Attachments upload as soon as they are chosen, straight to storage, and
  * the form holds only the token each upload came back with — see
@@ -21,7 +22,7 @@
  * ─────────────────────────────────────────────────────────────────────────
  */
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, FileText, Loader2, Upload, X } from "lucide-react";
 import { useRecaptchaToken } from "@/components/RecaptchaProvider";
@@ -39,10 +40,10 @@ import type { PublicPosition } from "@/lib/careers/positions";
 type Props = {
   locale: string;
   positions: PublicPosition[];
-  initialPositionId: string;
+  positionId: string;
+  onPositionChange: (id: string) => void;
   retentionMonths: number;
   hrEmail: string;
-  onClose: () => void;
 };
 
 type Attached = { id: string; name: string; size: number; token: string | null; error: string | null };
@@ -59,17 +60,16 @@ const QUIET = "inline-flex items-center gap-2 py-3 text-sm text-ink/65 transitio
 const sizeLabel = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
-export default function ApplyDialog({ locale, positions, initialPositionId, retentionMonths, hrEmail, onClose }: Props) {
+export default function ApplyForm({ locale, positions, positionId, onPositionChange, retentionMonths, hrEmail }: Props) {
   const t = useTranslations("careers.form");
   const tTypes = useTranslations("careers.types");
   const getRecaptchaToken = useRecaptchaToken();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const box = useRef<HTMLElement>(null);
   const titleId = useId();
 
   const [step, setStep] = useState<"notice" | "form" | "done">("notice");
   const [consent, setConsent] = useState(false);
-  const [values, setValues] = useState({
-    positionId: initialPositionId,
+  const EMPTY = {
     firstName: "",
     lastName: "",
     email: "",
@@ -77,17 +77,33 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
     education: "",
     expectedSalary: "",
     company: "",
-  });
+  };
+  const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Attached[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [dropped, setDropped] = useState(0);
 
-  useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-  }, []);
+  /* Moving between steps brings the top of the form back into view — on a
+     phone the button pressed is a screen or two below it. */
+  function go(next: "notice" | "form" | "done") {
+    setStep(next);
+    requestAnimationFrame(() => {
+      const top = box.current?.getBoundingClientRect().top ?? 0;
+      if (top < 0) box.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  function startAgain() {
+    setValues(EMPTY);
+    setErrors({});
+    setFiles([]);
+    setFileError(null);
+    setDropped(0);
+    setConsent(false);
+    go("notice");
+  }
 
   const set = (key: keyof typeof values) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setValues((current) => ({ ...current, [key]: event.target.value }));
@@ -152,6 +168,7 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
 
     const payload = {
       ...values,
+      positionId,
       locale,
       consent,
       files: files.flatMap((file) => (file.token ? [file.token] : [])),
@@ -178,7 +195,7 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
 
       if (result?.ok) {
         setDropped(result.droppedFiles ?? 0);
-        setStep("done");
+        go("done");
       } else if (result && result.error === "VALIDATION_FAILED" && result.fields) {
         setErrors(result.fields);
       } else {
@@ -191,10 +208,11 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
     }
   }
 
-  const position = positions.find((entry) => entry.id === values.positionId);
+  const position = positions.find((entry) => entry.id === positionId);
   const attachedCount = files.filter((file) => file.token).length;
 
-  const field = (key: keyof typeof values, label: React.ReactNode, input: React.ReactNode) => (
+  type Key = keyof typeof values | "positionId";
+  const field = (key: Key, label: React.ReactNode, input: React.ReactNode) => (
     <div>
       <label htmlFor={`apply-${key}`} className={LABEL}>
         {label}
@@ -207,42 +225,24 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
       )}
     </div>
   );
-  const describe = (key: keyof typeof values) => ({
+  const describe = (key: Key) => ({
     id: `apply-${key}`,
     "aria-invalid": errors[key] ? true : undefined,
     "aria-describedby": errors[key] ? `apply-${key}-error` : undefined,
   });
 
   return (
-    <dialog
-      ref={dialog}
+    <section
+      ref={box}
+      id="apply"
       aria-labelledby={titleId}
-      onClose={onClose}
-      // A press on the backdrop lands on the <dialog> itself; anything
-      // inside it lands on a descendant.
-      onClick={(event) => {
-        if (event.target === event.currentTarget && step !== "form") dialog.current?.close();
-      }}
-      className="m-auto max-h-[calc(100dvh-1.5rem)] w-[min(100vw-1.5rem,34rem)] max-w-none overflow-y-auto rounded-xs border border-ink/15 bg-white p-0 text-ink shadow-[0_24px_70px_-20px_rgba(0,0,0,0.45)] backdrop:bg-black/45"
+      className="scroll-mt-24 rounded-xs border border-ink/15 bg-white text-ink shadow-[0_18px_50px_-28px_rgba(0,0,0,0.35)]"
     >
       {step !== "done" && (
         <header className="border-b border-ink/10 px-5 pb-4 pt-5 sm:px-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[10.5px] font-medium uppercase tracking-[0.26em] text-ink/70">JOIN OUR TEAM</p>
-              <h2 id={titleId} className="mt-1.5 text-2xl font-light text-ink">
-                {t("title")}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              aria-label={t("close")}
-              className="-mr-2 -mt-1 grid h-9 w-9 place-items-center text-ink/65 hover:text-ink"
-            >
-              <X size={20} aria-hidden />
-            </button>
-          </div>
+          <h2 id={titleId} className="text-2xl font-light text-ink">
+            {t("title")}
+          </h2>
 
           <ol className="mt-4 flex items-center gap-3 text-xs">
             {(["notice", "form"] as const).map((name, index) => {
@@ -276,9 +276,8 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
 
           <dl
             // From a tablet up the notice scrolls in its own box, so the
-            // consent tick stays in view. On a phone that would be a scroll
-            // inside a scroll: there the whole dialog scrolls instead, and
-            // the tick is reached by reading down to it.
+            // consent tick stays near it. On a phone the page scrolls instead,
+            // and the tick is reached by reading down to it.
             tabIndex={0}
             className="mt-4 rounded-xs border border-ink/15 bg-surface px-4 text-sm sm:max-h-[42vh] sm:overflow-y-auto"
           >
@@ -302,11 +301,8 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
             <span>{t("agree")}</span>
           </label>
 
-          <div className="mt-5 flex flex-col-reverse gap-x-4 gap-y-1 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" onClick={() => dialog.current?.close()} className={QUIET}>
-              {t("decline")}
-            </button>
-            <button type="button" disabled={!consent} onClick={() => setStep("form")} className={BUTTON}>
+          <div className="mt-5 flex sm:justify-end">
+            <button type="button" disabled={!consent} onClick={() => go("form")} className={`${BUTTON} w-full sm:w-auto`}>
               {t("continue")}
               <ArrowRight size={16} strokeWidth={1.5} aria-hidden />
             </button>
@@ -319,7 +315,15 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
           {field(
             "positionId",
             t("position"),
-            <select {...describe("positionId")} value={values.positionId} onChange={set("positionId")} className={INPUT}>
+            <select
+              {...describe("positionId")}
+              value={positionId}
+              onChange={(event) => {
+                onPositionChange(event.target.value);
+                setErrors((current) => ({ ...current, positionId: "" }));
+              }}
+              className={INPUT}
+            >
               {positions.map((entry) => (
                 <option key={entry.id} value={entry.id}>
                   {entry.title} · {tTypes(entry.employmentType)}
@@ -463,7 +467,7 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
           )}
 
           <div className="flex flex-col-reverse gap-x-4 gap-y-1 pt-1 sm:flex-row sm:items-center sm:justify-between">
-            <button type="button" onClick={() => setStep("notice")} className={QUIET}>
+            <button type="button" onClick={() => go("notice")} className={QUIET}>
               <ArrowLeft size={15} strokeWidth={1.5} aria-hidden />
               {t("back")}
             </button>
@@ -502,11 +506,11 @@ export default function ApplyDialog({ locale, positions, initialPositionId, rete
             <p className="mt-4 text-sm text-red-900">{t("success.droppedFiles", { count: dropped, email: hrEmail })}</p>
           )}
 
-          <button type="button" onClick={() => dialog.current?.close()} className={`${BUTTON} mt-6`}>
-            {t("close")}
+          <button type="button" onClick={startAgain} className={`${BUTTON} mt-6`}>
+            {t("another")}
           </button>
         </div>
       )}
-    </dialog>
+    </section>
   );
 }
