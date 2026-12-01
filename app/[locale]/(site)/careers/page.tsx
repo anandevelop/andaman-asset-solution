@@ -76,7 +76,7 @@ export default async function CareersPage(props: Props) {
 
       {/* ── The invitation ─────────────────────────────────────────────── */}
       <section className="border-b border-ink/10 bg-white">
-        <div className="container-luxe grid gap-9 pb-12 pt-28 sm:pt-32 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-18 lg:pb-18 lg:pt-36">
+        <div className="container-luxe grid gap-9 pb-12 pt-8 sm:pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-18 lg:pb-18 lg:pt-14">
           <div>
             <Breadcrumb items={trail} className="mb-5" />
             <p className="eyebrow">{t("eyebrow")}</p>
