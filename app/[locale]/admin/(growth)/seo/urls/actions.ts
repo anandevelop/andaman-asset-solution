@@ -30,7 +30,7 @@ import { requireAdminAction } from "@/lib/admin/guard";
 // Excel, and a second CSV reader in this codebase is a second set of
 // edge cases to get wrong. See lib/csv.ts.
 import { parseCsv } from "@/lib/csv";
-import { normaliseRedirectPath } from "@/lib/redirect-paths";
+import { localizedPaths, normaliseRedirectPath } from "@/lib/redirect-paths";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -71,6 +71,32 @@ const redirectInput = z.object({
 function revalidateUrls(locale: string) {
   revalidatePath(`/${locale}/admin/seo/urls`);
   revalidatePath(`/${locale}/admin/seo`);
+}
+
+/*
+  Drop the cached page at every path a redirect covers, in all four
+  languages, whenever the redirect is made, changed, switched on or off, or
+  deleted.
+
+  The detail pages (/projects/[slug] and the like) are ISR-cached, and so is
+  their 404: someone who opened /th/projects/the-residence-prime before its
+  redirect existed left a cached "not found" behind, and the page never ran
+  again to look the redirect up — the redirect worked in a language nobody
+  had opened yet and not in the one that had been. Saving the redirect now
+  throws that cached answer away, so the next request asks again. Switching
+  one off or deleting it does the same in reverse (a cached redirect would
+  otherwise go on sending people on).
+*/
+function revalidateRedirected(paths: (string | null | undefined)[]) {
+  const seen = new Set<string>();
+  for (const path of paths) {
+    if (!path) continue;
+    for (const target of localizedPaths(path)) {
+      if (seen.has(target)) continue;
+      seen.add(target);
+      revalidatePath(target);
+    }
+  }
 }
 
 function parseExpiry(value: string | null): Date | null | undefined {
@@ -144,6 +170,11 @@ async function writeRedirect(
     source: RedirectSource.MANUAL,
   };
 
+  // On an edit the old path matters too: it may have been changed.
+  const before = id
+    ? await prisma.redirect.findUnique({ where: { id }, select: { fromPath: true } })
+    : null;
+
   try {
     if (id) {
       await prisma.redirect.update({ where: { id }, data });
@@ -160,6 +191,7 @@ async function writeRedirect(
   // The path is covered now, so it is no longer an open 404.
   await prisma.notFoundHit.deleteMany({ where: { path: fromPath } });
 
+  revalidateRedirected([fromPath, before?.fromPath]);
   revalidateUrls(locale);
   return { ok: true };
 }
@@ -183,12 +215,14 @@ export async function setRedirectActive(
 ): Promise<ActionResult> {
   await requireAdminAction(Role.ADMIN);
 
+  let row: { fromPath: string };
   try {
-    await prisma.redirect.update({ where: { id }, data: { isActive } });
+    row = await prisma.redirect.update({ where: { id }, data: { isActive }, select: { fromPath: true } });
   } catch {
     return { ok: false, error: "UPDATE_FAILED" };
   }
 
+  revalidateRedirected([row.fromPath]);
   revalidateUrls(locale);
   return { ok: true };
 }
@@ -196,12 +230,14 @@ export async function setRedirectActive(
 export async function deleteRedirect(locale: string, id: string): Promise<ActionResult> {
   await requireAdminAction(Role.ADMIN);
 
+  let row: { fromPath: string };
   try {
-    await prisma.redirect.delete({ where: { id } });
+    row = await prisma.redirect.delete({ where: { id }, select: { fromPath: true } });
   } catch {
     return { ok: false, error: "DELETE_FAILED" };
   }
 
+  revalidateRedirected([row.fromPath]);
   revalidateUrls(locale);
   return { ok: true };
 }
@@ -424,6 +460,7 @@ export async function importRedirectsCsv(
     return { ok: false, error: "IMPORT_FAILED" };
   }
 
+  revalidateRedirected(writes.map((row) => row.fromPath));
   revalidateUrls(locale);
   return { ok: true, created, updated, flattened, skipped };
 }

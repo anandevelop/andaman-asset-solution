@@ -70,3 +70,15 @@ export function redirectLookupKeys(path: string): string[] {
   const base = normaliseRedirectPath(path);
   return [base, ...locales.map((l) => `/${l}${base === "/" ? "" : base}`)];
 }
+
+/**
+ * Every address one locale-relative path is served at: "/projects/old" →
+ * "/en/projects/old", "/th/projects/old", … What a saved redirect has to
+ * clear from the page cache — see revalidateRedirected in
+ * app/[locale]/admin/(growth)/seo/urls/actions.ts.
+ */
+export function localizedPaths(path: string): string[] {
+  const base = normaliseRedirectPath(path);
+  if (isExternalTarget(base)) return [];
+  return locales.map((l) => `/${l}${base === "/" ? "" : base}`);
+}
