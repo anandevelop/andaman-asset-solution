@@ -12,11 +12,18 @@ export const siteConfig = {
   shortName: "Andaman",
   legalName: "Andaman Asset Solution Co., Ltd.",
 
-  /** The company in schema.org terms — lib/project-schema.ts organizationNode. */
+  /**
+   * The company in schema.org terms — lib/project-schema.ts organizationNode,
+   * the JSON-LD on the home page and every project page. Not read from the
+   * back office (that address is one free-text line), so when the office
+   * moves this has to change with it, and with contact.address below
+   * (tests/organization-address.test.ts holds the two together). Moved
+   * from 141/4 Soi Pa Sak 1 on 2 Dec 2026.
+   */
   organization: {
     foundingDate: "2021",
     address: {
-      streetAddress: "141/4 Soi Pa Sak 1, Ban Don-Cherngtalay Road",
+      streetAddress: "9/59 Moo 4",
       addressLocality: "Choeng Thale, Thalang",
       addressRegion: "Phuket",
       postalCode: "83110",
@@ -58,10 +65,10 @@ export const siteConfig = {
     email: "info@andamanassetsolution.com",
     salesEmail: "sales@andamanassetsolution.com",
     address: {
-      en: "141/4 Soi Pa Sak 1, Ban Don-Cherngtalay Road, Choeng Thale, Thalang, Phuket 83110, Thailand",
-      th: "141/4 ซอยป่าสัก 1 ถนนบ้านดอน-เชิงทะเล ตำบลเชิงทะเล อำเภอถลาง ภูเก็ต 83110",
-      zh: "泰国普吉府他朗县冲塔莱镇班敦—冲塔莱路巴萨1巷141/4号，邮编 83110",
-      ru: "141/4 Сой Пасак 1, дорога Бан Дон — Чернгталай, Чернгталай, район Таланг, Пхукет 83110, Таиланд",
+      en: "9/59 Moo 4, Choeng Thale Subdistrict, Thalang District, Phuket 83110, Thailand",
+      th: "9/59 หมู่ที่ 4 ตำบลเชิงทะเล อำเภอถลาง จังหวัดภูเก็ต 83110",
+      zh: "泰国普吉府他朗县冲塔莱镇4村9/59号，邮编 83110",
+      ru: "9/59, Му 4, Чернгталай, район Таланг, Пхукет 83110, Таиланд",
     },
     /**
      * The opening hours a visitor reads, in four languages.
