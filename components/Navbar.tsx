@@ -356,7 +356,7 @@ export default function Navbar({ phone, phoneDisplay, whatsapp, logoUrl }: Props
         {/* Three tracks rather than `justify-between`: the nav is centred
             on the bar, not on whatever space the logo and the buttons
             happen to leave, so adding a menu item does not shift it. */}
-        <div className="container-luxe flex h-16 items-center justify-between gap-6 sm:h-18 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="container-luxe flex h-16 items-center justify-between gap-6 sm:h-18 xl:grid xl:grid-cols-[1fr_auto_1fr]">
           
           {/* Logo Section */}
           <Link
@@ -385,7 +385,7 @@ export default function Navbar({ phone, phoneDisplay, whatsapp, logoUrl }: Props
           {/* Desktop Navigation */}
           <nav
             aria-label={t("mainMenu")}
-            className="hidden items-center justify-center gap-7 lg:flex xl:gap-9"
+            className="hidden items-center justify-center gap-5 xl:flex 2xl:gap-8"
           >
             {siteConfig.nav.main.map((item) => {
               const active = isActive(item.href);
@@ -487,7 +487,7 @@ export default function Navbar({ phone, phoneDisplay, whatsapp, logoUrl }: Props
             {/* ปุ่มโทรศัพท์ (เดสก์ท็อป) */}
             <a
               href={`tel:${phone}`}
-              className="btn-glass hidden whitespace-nowrap px-5 py-2.5 text-sm font-medium tracking-wide lg:flex"
+              className="btn-glass hidden whitespace-nowrap px-5 py-2.5 text-sm font-medium tracking-wide xl:flex"
             >
               <Phone size={16} strokeWidth={1.5} aria-hidden />
               {phoneDisplay}
@@ -501,7 +501,7 @@ export default function Navbar({ phone, phoneDisplay, whatsapp, logoUrl }: Props
               aria-expanded={open}
               aria-controls={MOBILE_MENU_ID}
               onClick={() => setOpen((v) => !v)}
-              className="flex h-10 w-10 items-center justify-end text-ink transition-colors hover:text-ink lg:hidden"
+              className="flex h-10 w-10 items-center justify-end text-ink transition-colors hover:text-ink xl:hidden"
             >
               {open ? <X size={24} strokeWidth={1.5} aria-hidden /> : <Menu size={24} strokeWidth={1.5} aria-hidden />}
             </button>
@@ -522,7 +522,7 @@ export default function Navbar({ phone, phoneDisplay, whatsapp, logoUrl }: Props
           ref={menuRef}
           id={MOBILE_MENU_ID}
           aria-label={t("mobileMenu")}
-          className="nav-menu-in fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-raised pt-16 sm:pt-18 lg:hidden"
+          className="nav-menu-in fixed inset-0 z-40 flex flex-col overflow-y-auto bg-surface-raised pt-16 sm:pt-18 xl:hidden"
         >
           <div className="container-luxe flex min-h-full flex-col px-6 pb-8 pt-6 sm:pb-12 sm:pt-8">
             {/* Menu list — numbered rows on a hairline divider, a

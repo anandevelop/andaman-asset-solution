@@ -139,6 +139,9 @@ export const siteConfig = {
       { key: "news", href: "/news" },
       { key: "events", href: "/events" },
       { key: "about", href: "/about" },
+      // Asked for by the owner on 2 Dec 2026 (it was footer-only, in
+      // nav.secondary, until then).
+      { key: "careers", href: "/careers" },
       { key: "contact", href: "/contact" },
     ],
 
@@ -166,9 +169,6 @@ export const siteConfig = {
         is exactly what this list is for.
       */
       { key: "eBrochure", href: "/e-brochure" },
-      // Open positions and the application form; linked from the footer
-      // and from the end of About.
-      { key: "careers", href: "/careers" },
     ],
   },
 
